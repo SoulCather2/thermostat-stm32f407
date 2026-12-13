@@ -1,0 +1,151 @@
+{
+  "format": "mcuviewer-project",
+  "schema_version": 3,
+  "app_version": "1.4.0",
+  "id": "6d433344-a563-463c-ad1e-78feedebb664",
+  "elf": {
+    "path": "firmware/thermostat.elf",
+    "relative": true,
+    "parser": "libdwarf"
+  },
+  "viewer": {
+    "sample_frequency_hz": 10,
+    "viewport_width_ms": 50000.0,
+    "probe": {
+      "speed_khz": 1000
+    }
+  },
+  "flashing": {
+    "use_elf_file": true
+  },
+  "trace": {
+    "channels": [
+      {
+        "name": "CH0"
+      },
+      {
+        "name": "CH1"
+      },
+      {
+        "name": "CH2"
+      },
+      {
+        "name": "CH3"
+      },
+      {
+        "name": "CH4"
+      },
+      {
+        "name": "CH5"
+      },
+      {
+        "name": "CH6"
+      },
+      {
+        "name": "CH7"
+      },
+      {
+        "name": "CH8"
+      },
+      {
+        "name": "CH9"
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name": "plot_heat",
+      "address": "0x20000030",
+      "type": "u32",
+      "color": "#2482B75A"
+    },
+    {
+      "name": "plot_heat_off_C",
+      "address": "0x20000034",
+      "type": "f32",
+      "color": "#A9D1FDF1"
+    },
+    {
+      "name": "plot_heat_on_C",
+      "address": "0x20000038",
+      "type": "f32",
+      "color": "#F9137F9B"
+    },
+    {
+      "name": "plot_sensor_ok",
+      "address": "0x2000002C",
+      "type": "u32",
+      "color": "#D5E78AF7"
+    },
+    {
+      "name": "plot_target_C",
+      "address": "0x2000003C",
+      "type": "f32",
+      "color": "#B327FE5E"
+    },
+    {
+      "name": "plot_temp_C",
+      "address": "0x20000040",
+      "type": "f32",
+      "color": "#F792D8A1"
+    },
+    {
+      "name": "s_edit.period_ms",
+      "address": "0x20000058",
+      "color": "#F5B640FF",
+      "type": "u16"
+    },
+    {
+      "name": "s_params.period_ms",
+      "address": "0x20000008",
+      "color": "#64C8FFFF",
+      "type": "u16"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Thermostat",
+      "plots": [
+        {
+          "name": "Heat and sensor status",
+          "series": [
+            {
+              "variable": "plot_heat"
+            },
+            {
+              "variable": "plot_sensor_ok"
+            }
+          ]
+        },
+        {
+          "name": "Temperature and thresholds (C)",
+          "series": [
+            {
+              "variable": "plot_heat_off_C"
+            },
+            {
+              "variable": "plot_heat_on_C"
+            },
+            {
+              "variable": "plot_target_C"
+            },
+            {
+              "variable": "plot_temp_C"
+            }
+          ]
+        },
+        {
+          "series": [
+            {
+              "variable": "s_edit.period_ms"
+            },
+            {
+              "variable": "s_params.period_ms"
+            }
+          ],
+          "name": "ADC period (ms)"
+        }
+      ]
+    }
+  ]
+}

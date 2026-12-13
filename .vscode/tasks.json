@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "STM32: собрать",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "-j4"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "STM32: прошить через ST-LINK",
+      "type": "process",
+      "command": "openocd",
+      "args": [
+        "-f",
+        "board/stm32f4discovery.cfg",
+        "-c",
+        "program firmware/thermostat.hex verify reset exit"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
