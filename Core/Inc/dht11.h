@@ -9,22 +9,22 @@
  *  Во время приёма 40 бит прерывания запрещены на ~5 мс: иначе битовые окна
  *  (26…70 мкс) могут сорваться.
  */
-#ifndef DHT11_H
-#define DHT11_H
+#ifndef DHT11_H  /* Проверяет, что макрос DHT11_H ещё не определён */
+#define DHT11_H  /* Отмечает, что заголовок уже подключён */
 
-#include <stdint.h>
-#include <stdbool.h>
+#include <stdint.h>  /* Подключает целочисленные типы фиксированной разрядности */
+#include <stdbool.h>  /* Подключает тип bool и значения true и false */
 
-#define DHT11_PORT      GPIOE
+#define DHT11_PORT      GPIOE  /* Задаёт DHT11_PORT для конфигурации модуля */
 #define DHT11_PIN       8U          /* PE8, P1-26 */
 
 /** Включить DWT и настроить линию. Вызывать после board_init(). */
-void dht11_init(void);
+void dht11_init(void);  /* Объявляет функцию — Настраивает линию датчика и запускает счётчик тактов DWT */
 
 /**
  * Одно измерение. Занимает около 25 мс.
  * @return true — пакет принят и проверен, значения записаны
  */
-bool dht11_read(int16_t *temp_dC, uint8_t *hum_pct);
+bool dht11_read(int16_t *temp_dC, uint8_t *hum_pct);  /* Объявляет функцию — Принимает пакет DHT11 и возвращает температуру и влажность */
 
 #endif /* DHT11_H */

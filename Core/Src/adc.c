@@ -7,68 +7,68 @@
  *  ≈ 61.5 мкс. Большое время выборки выбрано из-за высокого выходного сопротивления
  *  делителя потенциометра.
  */
-#include "adc.h"
-#include "board.h"
+#include "adc.h"  /* Подключает объявления из adc.h */
+#include "board.h"  /* Подключает объявления из board.h */
 
 #define CH_POT    11U     /* PC1 = IN11 */
 
-static volatile adc_sample_t s_sample;
-static volatile bool         s_ready = false;
+static volatile adc_sample_t s_sample;  /* Объявляет s_sample для использования в этом модуле */
+static volatile bool         s_ready = false;  /* Обновляет флаг готовности нового отсчёта по выражению справа */
 
-void adc_init(void)
-{
+void adc_init(void)  /* Настраивает PC1, ADC1 и аппаратный запуск от TIM2 */
+{  /* Открывает тело блока */
     /* 1. Тактирование (GPIOC уже включён в board_init) */
-    SET_BIT(RCC->APB2ENR, RCC_APB2ENR_ADC1EN);
+    SET_BIT(RCC->APB2ENR, RCC_APB2ENR_ADC1EN);  /* Устанавливает указанные биты в RCC->APB2ENR */
 
     /* 2. PC1 — аналоговый режим (MODER = 11), без подтяжек */
-    SET_BIT(GPIOC->MODER, GPIO_MODER_MODER1);
-    CLEAR_BIT(GPIOC->PUPDR, GPIO_PUPDR_PUPD1);
+    SET_BIT(GPIOC->MODER, GPIO_MODER_MODER1);  /* Устанавливает указанные биты в GPIOC->MODER */
+    CLEAR_BIT(GPIOC->PUPDR, GPIO_PUPDR_PUPD1);  /* Сбрасывает указанные биты в GPIOC->PUPDR */
 
     /* 3. Общий предделитель: ADCPRE = 00 -> PCLK2/2 = 8 МГц (<= 36 МГц) */
-    CLEAR_BIT(ADC->CCR, ADC_CCR_ADCPRE);
+    CLEAR_BIT(ADC->CCR, ADC_CCR_ADCPRE);  /* Сбрасывает указанные биты в ADC->CCR */
 
     /* 4. CR1: 12 бит, прерывание по окончанию инжектированной группы */
-    CLEAR_REG(ADC1->CR1);
-    SET_BIT(ADC1->CR1, ADC_CR1_JEOCIE);
+    CLEAR_REG(ADC1->CR1);  /* Вызывает CLEAR_REG с указанными аргументами */
+    SET_BIT(ADC1->CR1, ADC_CR1_JEOCIE);  /* Устанавливает указанные биты в ADC1->CR1 */
 
     /* 5. CR2: правое выравнивание, запуск инжектированной группы по переднему фронту TIM2 TRGO */
-    CLEAR_REG(ADC1->CR2);
+    CLEAR_REG(ADC1->CR2);  /* Вызывает CLEAR_REG с указанными аргументами */
     MODIFY_REG(ADC1->CR2, ADC_CR2_JEXTEN, ADC_CR2_JEXTEN_0);                   /* 01: rising */
     MODIFY_REG(ADC1->CR2, ADC_CR2_JEXTSEL, 3U << ADC_CR2_JEXTSEL_Pos);          /* 0011: TIM2 TRGO */
 
     /* 6. Время выборки 480 тактов (111) для канала потенциометра */
-    MODIFY_REG(ADC1->SMPR1, ADC_SMPR1_SMP11, 7U << ADC_SMPR1_SMP11_Pos);
+    MODIFY_REG(ADC1->SMPR1, ADC_SMPR1_SMP11, 7U << ADC_SMPR1_SMP11_Pos);  /* Обновляет выбранное битовое поле в ADC1->SMPR1 */
 
     /* 7. Последовательность из одного преобразования: JL = 0, канал помещается в JSQ4.
      *    Результат — в JDR1. */
-    ADC1->JSQR = (CH_POT << ADC_JSQR_JSQ4_Pos);
+    ADC1->JSQR = (CH_POT << ADC_JSQR_JSQ4_Pos);  /* Обновляет регистр ADC1->JSQR указанным значением или маской */
 
     /* 8. Включение АЦП */
-    SET_BIT(ADC1->CR2, ADC_CR2_ADON);
+    SET_BIT(ADC1->CR2, ADC_CR2_ADON);  /* Устанавливает указанные биты в ADC1->CR2 */
 
-    NVIC_SetPriority(ADC_IRQn, 1);
-    NVIC_EnableIRQ(ADC_IRQn);
-}
+    NVIC_SetPriority(ADC_IRQn, 1);  /* Устанавливает приоритет прерывания */
+    NVIC_EnableIRQ(ADC_IRQn);  /* Разрешает указанный канал прерывания в NVIC */
+}  /* Закрывает функции adc_init */
 
-void ADC_IRQHandler(void)
-{
-    if (ADC1->SR & ADC_SR_JEOC) {
-        CLEAR_BIT(ADC1->SR, ADC_SR_JEOC | ADC_SR_JSTRT);
-        s_sample.pot_raw = (uint16_t)ADC1->JDR1;
-        s_ready = true;
+void ADC_IRQHandler(void)  /* Сохраняет результат инжектированного преобразования */
+{  /* Открывает тело блока */
+    if (ADC1->SR & ADC_SR_JEOC) {  /* Выполняет блок, если истинно условие: (ADC1->SR & ADC_SR_JEOC) */
+        CLEAR_BIT(ADC1->SR, ADC_SR_JEOC | ADC_SR_JSTRT);  /* Сбрасывает указанные биты в ADC1->SR */
+        s_sample.pot_raw = (uint16_t)ADC1->JDR1;  /* Обновляет сырой отсчёт потенциометра по выражению справа */
+        s_ready = true;  /* Обновляет флаг готовности нового отсчёта по выражению справа */
         strobe_toggle();                    /* каждый фронт на PE10 = одно измерение */
-    }
-}
+    }  /* Закрывает ветку if */
+}  /* Закрывает функции ADC_IRQHandler */
 
-bool adc_get_sample(adc_sample_t *out)
-{
-    bool ok = false;
-    __disable_irq();
-    if (s_ready) {
-        out->pot_raw = s_sample.pot_raw;
-        s_ready = false;
-        ok = true;
-    }
-    __enable_irq();
-    return ok;
-}
+bool adc_get_sample(adc_sample_t *out)  /* Забирает готовый отсчёт АЦП и сообщает, был ли он доступен */
+{  /* Открывает тело блока */
+    bool ok = false;  /* Обновляет признак успешного обмена по выражению справа */
+    __disable_irq();  /* Временно запрещает маскируемые прерывания */
+    if (s_ready) {  /* Выполняет блок, если истинно условие: (s_ready) */
+        out->pot_raw = s_sample.pot_raw;  /* Обновляет регистр out->pot_raw указанным значением или маской */
+        s_ready = false;  /* Обновляет флаг готовности нового отсчёта по выражению справа */
+        ok = true;  /* Обновляет признак успешного обмена по выражению справа */
+    }  /* Закрывает ветку if */
+    __enable_irq();  /* Разрешает маскируемые прерывания */
+    return ok;  /* Возвращает признак успешного обмена */
+}  /* Закрывает функции adc_get_sample */

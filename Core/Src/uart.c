@@ -3,65 +3,65 @@
  * @brief   USART2: 115200 8N1, PA2 (AF7). Блокирующая передача без printf,
  *          чтобы не тянуть в прошивку стандартную библиотеку форматирования.
  */
-#include "uart.h"
-#include "stm32f4xx.h"
+#include "uart.h"  /* Подключает объявления из uart.h */
+#include "stm32f4xx.h"  /* Подключает определения регистров STM32 и функции CMSIS */
 
-#define PCLK1_HZ   16000000UL
-#define BAUD       115200UL
+#define PCLK1_HZ   16000000UL  /* Задаёт PCLK1_HZ для конфигурации модуля */
+#define BAUD       115200UL  /* Задаёт BAUD для конфигурации модуля */
 
-void uart_init(void)
-{
-    SET_BIT(RCC->APB1ENR, RCC_APB1ENR_USART2EN);
+void uart_init(void)  /* Настраивает передачу по USART2 на PA2 со скоростью 115200 бод */
+{  /* Открывает тело блока */
+    SET_BIT(RCC->APB1ENR, RCC_APB1ENR_USART2EN);  /* Устанавливает указанные биты в RCC->APB1ENR */
 
     /* PA2 -> AF7 (USART2_TX) */
-    MODIFY_REG(GPIOA->MODER, GPIO_MODER_MODER2, GPIO_MODER_MODER2_1);
-    MODIFY_REG(GPIOA->AFR[0], GPIO_AFRL_AFSEL2, 7U << GPIO_AFRL_AFSEL2_Pos);
+    MODIFY_REG(GPIOA->MODER, GPIO_MODER_MODER2, GPIO_MODER_MODER2_1);  /* Обновляет выбранное битовое поле в GPIOA->MODER */
+    MODIFY_REG(GPIOA->AFR[0], GPIO_AFRL_AFSEL2, 7U << GPIO_AFRL_AFSEL2_Pos);  /* Обновляет выбранное битовое поле в GPIOA->AFR[0] */
 
     USART2->BRR = (PCLK1_HZ + BAUD / 2U) / BAUD;     /* 139 -> 115108 бод, ошибка 0.08 % */
-    USART2->CR1 = USART_CR1_TE | USART_CR1_UE;
-}
+    USART2->CR1 = USART_CR1_TE | USART_CR1_UE;  /* Обновляет регистр USART2->CR1 указанным значением или маской */
+}  /* Закрывает функции uart_init */
 
-static void uart_putc(char c)
-{
-    while (!(USART2->SR & USART_SR_TXE)) { }
-    USART2->DR = (uint8_t)c;
-}
+static void uart_putc(char c)  /* Ждёт готовности передатчика и отправляет символ */
+{  /* Открывает тело блока */
+    while (!(USART2->SR & USART_SR_TXE)) { }  /* Повторяет блок, пока условие истинно: (!(USART2->SR & USART_SR_TXE)) { } */
+    USART2->DR = (uint8_t)c;  /* Обновляет регистр USART2->DR указанным значением или маской */
+}  /* Закрывает функции uart_putc */
 
-void uart_puts(const char *s)
-{
-    while (*s) {
-        uart_putc(*s++);
-    }
-}
+void uart_puts(const char *s)  /* Отправляет строку по UART до нулевого символа */
+{  /* Открывает тело блока */
+    while (*s) {  /* Повторяет блок, пока условие истинно: (*s) */
+        uart_putc(*s++);  /* Ждёт готовности передатчика и отправляет символ */
+    }  /* Закрывает блок */
+}  /* Закрывает функции uart_puts */
 
-void uart_put_int(int32_t v)
-{
-    char buf[12];
-    int  i = 0;
-    uint32_t u;
+void uart_put_int(int32_t v)  /* Преобразует целое число в символы и отправляет по UART */
+{  /* Открывает тело блока */
+    char buf[12];  /* Объявляет buf[12] для использования в этом модуле */
+    int  i = 0;  /* Инициализирует i указанным значением */
+    uint32_t u;  /* Объявляет u для использования в этом модуле */
 
-    if (v < 0) {
-        uart_putc('-');
-        u = (uint32_t)(-v);
-    } else {
-        u = (uint32_t)v;
-    }
-    do {
-        buf[i++] = (char)('0' + u % 10U);
-        u /= 10U;
-    } while (u);
-    while (i) {
-        uart_putc(buf[--i]);
-    }
-}
+    if (v < 0) {  /* Выполняет блок, если истинно условие: (v < 0) */
+        uart_putc('-');  /* Ждёт готовности передатчика и отправляет символ */
+        u = (uint32_t)(-v);  /* Вычисляет u по выражению справа */
+    } else {  /* Выполняется при ложности предыдущего условия */
+        u = (uint32_t)v;  /* Вычисляет u по выражению справа */
+    }  /* Закрывает блок */
+    do {  /* Продолжает объявление или выражение с соседних строк */
+        buf[i++] = (char)('0' + u % 10U);  /* Вычисляет buf[i++] по выражению справа */
+        u /= 10U;  /* Инициализирует / указанным значением */
+    } while (u);  /* Объявляет (u) для использования в этом модуле */
+    while (i) {  /* Повторяет блок, пока условие истинно: (i) */
+        uart_putc(buf[--i]);  /* Ждёт готовности передатчика и отправляет символ */
+    }  /* Закрывает блок */
+}  /* Закрывает функции uart_put_int */
 
-void uart_put_dC(int32_t v)
-{
-    if (v < 0) {
-        uart_putc('-');
-        v = -v;
-    }
-    uart_put_int(v / 10);
-    uart_putc('.');
-    uart_putc((char)('0' + v % 10));
-}
+void uart_put_dC(int32_t v)  /* Печатает число в десятых долях градуса с десятичной точкой */
+{  /* Открывает тело блока */
+    if (v < 0) {  /* Выполняет блок, если истинно условие: (v < 0) */
+        uart_putc('-');  /* Ждёт готовности передатчика и отправляет символ */
+        v = -v;  /* Вычисляет v по выражению справа */
+    }  /* Закрывает ветку if */
+    uart_put_int(v / 10);  /* Преобразует целое число в символы и отправляет по UART */
+    uart_putc('.');  /* Ждёт готовности передатчика и отправляет символ */
+    uart_putc((char)('0' + v % 10));  /* Ждёт готовности передатчика и отправляет символ */
+}  /* Закрывает функции uart_put_dC */

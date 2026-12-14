@@ -2,11 +2,11 @@
  * @file    dht11_decode.h
  * @brief   Разбор 5 байт ответа DHT11. Без зависимости от железа — тестируется на ПК.
  */
-#ifndef DHT11_DECODE_H
-#define DHT11_DECODE_H
+#ifndef DHT11_DECODE_H  /* Проверяет, что макрос DHT11_DECODE_H ещё не определён */
+#define DHT11_DECODE_H  /* Отмечает, что заголовок уже подключён */
 
-#include <stdint.h>
-#include <stdbool.h>
+#include <stdint.h>  /* Подключает целочисленные типы фиксированной разрядности */
+#include <stdbool.h>  /* Подключает тип bool и значения true и false */
 
 /**
  * Разбор пакета DHT11: байты RH_int, RH_dec, T_int, T_dec, checksum.
@@ -16,6 +16,6 @@
  * @param hum_pct  влажность в процентах
  * @return true — контрольная сумма верна и значения в диапазоне датчика
  */
-bool dht11_decode(const uint8_t d[5], int16_t *temp_dC, uint8_t *hum_pct);
+bool dht11_decode(const uint8_t d[5], int16_t *temp_dC, uint8_t *hum_pct);  /* Объявляет функцию — Проверяет пакет и декодирует температуру и влажность */
 
 #endif /* DHT11_DECODE_H */

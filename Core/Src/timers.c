@@ -2,39 +2,39 @@
  * @file    timers.c
  * @brief   TIM6 (базовый) — тик 1 мс; TIM2 (общего назначения) — триггер АЦП.
  */
-#include "timers.h"
-#include "board.h"
+#include "timers.h"  /* Подключает объявления из timers.h */
+#include "board.h"  /* Подключает объявления из board.h */
 
 #define TIMCLK_HZ   16000000UL      /* HSI, APB1 без деления */
 
-volatile uint32_t g_ms = 0;
+volatile uint32_t g_ms = 0;  /* Обновляет счётчик миллисекунд после запуска по выражению справа */
 
 /* ------------------------------------------------------------------ */
 /* TIM6: 16 МГц / (PSC+1) = 1 МГц;  1 МГц / (ARR+1) = 1 кГц -> 1 мс     */
 /* ------------------------------------------------------------------ */
-void tim6_init_1ms(void)
-{
-    SET_BIT(RCC->APB1ENR, RCC_APB1ENR_TIM6EN);
+void tim6_init_1ms(void)  /* Настраивает прерывание TIM6 с интервалом 1 мс */
+{  /* Открывает тело блока */
+    SET_BIT(RCC->APB1ENR, RCC_APB1ENR_TIM6EN);  /* Устанавливает указанные биты в RCC->APB1ENR */
 
     TIM6->PSC = (TIMCLK_HZ / 1000000UL) - 1U;   /* 15  */
     TIM6->ARR = 1000U - 1U;                     /* 999 */
     TIM6->EGR = TIM_EGR_UG;                     /* загрузить PSC/ARR в теневые регистры */
     TIM6->SR  = 0;                              /* UG выставил UIF — сбросить */
-    SET_BIT(TIM6->DIER, TIM_DIER_UIE);
-    SET_BIT(TIM6->CR1, TIM_CR1_CEN);
+    SET_BIT(TIM6->DIER, TIM_DIER_UIE);  /* Устанавливает указанные биты в TIM6->DIER */
+    SET_BIT(TIM6->CR1, TIM_CR1_CEN);  /* Устанавливает указанные биты в TIM6->CR1 */
 
-    NVIC_SetPriority(TIM6_DAC_IRQn, 2);
-    NVIC_EnableIRQ(TIM6_DAC_IRQn);
-}
+    NVIC_SetPriority(TIM6_DAC_IRQn, 2);  /* Устанавливает приоритет прерывания */
+    NVIC_EnableIRQ(TIM6_DAC_IRQn);  /* Разрешает указанный канал прерывания в NVIC */
+}  /* Закрывает функции tim6_init_1ms */
 
-void TIM6_DAC_IRQHandler(void)
-{
-    if (TIM6->SR & TIM_SR_UIF) {
+void TIM6_DAC_IRQHandler(void)  /* Подтверждает событие TIM6, обновляет время и опрашивает кнопки */
+{  /* Открывает тело блока */
+    if (TIM6->SR & TIM_SR_UIF) {  /* Выполняет блок, если истинно условие: (TIM6->SR & TIM_SR_UIF) */
         TIM6->SR = ~TIM_SR_UIF;                 /* rc_w0: запись 0 сбрасывает флаг */
-        g_ms++;
-        buttons_tick_1ms();
-    }
-}
+        g_ms++;  /* Изменяет счётчик g_ms на единицу */
+        buttons_tick_1ms();  /* Обрабатывает дребезг и длительность нажатия кнопок */
+    }  /* Закрывает ветку if */
+}  /* Закрывает функции TIM6_DAC_IRQHandler */
 
 /* ------------------------------------------------------------------ */
 /* TIM2: 16 МГц / 16000 = 1 кГц (тик 1 мс), ARR = period_ms - 1.        */
@@ -42,24 +42,24 @@ void TIM6_DAC_IRQHandler(void)
 /* который запускает инжектированную группу ADC1 (JEXTSEL = 0011).      */
 /* Прерывание TIM2 не используется — запуск АЦП полностью аппаратный.   */
 /* ------------------------------------------------------------------ */
-void tim2_init_trigger(uint16_t period_ms)
-{
-    SET_BIT(RCC->APB1ENR, RCC_APB1ENR_TIM2EN);
+void tim2_init_trigger(uint16_t period_ms)  /* Настраивает TIM2 на запуск АЦП сигналом TRGO */
+{  /* Открывает тело блока */
+    SET_BIT(RCC->APB1ENR, RCC_APB1ENR_TIM2EN);  /* Устанавливает указанные биты в RCC->APB1ENR */
 
     TIM2->PSC = (TIMCLK_HZ / 1000UL) - 1U;      /* 15999 */
-    TIM2->ARR = (uint32_t)period_ms - 1U;
+    TIM2->ARR = (uint32_t)period_ms - 1U;  /* Обновляет регистр TIM2->ARR указанным значением или маской */
     SET_BIT(TIM2->CR1, TIM_CR1_ARPE);           /* буферизация ARR — безопасная смена периода */
     MODIFY_REG(TIM2->CR2, TIM_CR2_MMS, TIM_CR2_MMS_1);   /* MMS = 010: TRGO = Update */
     TIM2->EGR = TIM_EGR_UG;                     /* применить PSC; заодно — первое измерение */
-    TIM2->SR  = 0;
-    SET_BIT(TIM2->CR1, TIM_CR1_CEN);
-}
+    TIM2->SR  = 0;  /* Обновляет регистр TIM2->SR указанным значением или маской */
+    SET_BIT(TIM2->CR1, TIM_CR1_CEN);  /* Устанавливает указанные биты в TIM2->CR1 */
+}  /* Закрывает функции tim2_init_trigger */
 
-void tim2_set_period(uint16_t period_ms)
-{
-    if ((TIM2->ARR + 1U) == period_ms) {
-        return;
-    }
-    TIM2->ARR = (uint32_t)period_ms - 1U;
+void tim2_set_period(uint16_t period_ms)  /* Устанавливает новый период запуска АЦП */
+{  /* Открывает тело блока */
+    if ((TIM2->ARR + 1U) == period_ms) {  /* Выполняет блок, если истинно условие: ((TIM2->ARR + 1U) == period_ms) */
+        return;  /* Завершает функцию досрочно */
+    }  /* Закрывает ветку if */
+    TIM2->ARR = (uint32_t)period_ms - 1U;  /* Обновляет регистр TIM2->ARR указанным значением или маской */
     TIM2->EGR = TIM_EGR_UG;     /* перезапуск счёта: новый период сразу, без ожидания старого */
-}
+}  /* Закрывает функции tim2_set_period */

@@ -3,18 +3,18 @@
  * @brief   ADC1: инжектированная группа из одного канала (потенциометр, PC0),
  *          запуск от TIM2 TRGO. Датчик температуры — DHT11, см. dht11.h.
  */
-#ifndef ADC_H
-#define ADC_H
+#ifndef ADC_H  /* Проверяет, что макрос ADC_H ещё не определён */
+#define ADC_H  /* Отмечает, что заголовок уже подключён */
 
-#include <stdint.h>
-#include <stdbool.h>
+#include <stdint.h>  /* Подключает целочисленные типы фиксированной разрядности */
+#include <stdbool.h>  /* Подключает тип bool и значения true и false */
 
-typedef struct {
-    uint16_t pot_raw;
-} adc_sample_t;
+typedef struct {  /* Объявляет структуру связанных данных */
+    uint16_t pot_raw;  /* Объявляет pot_raw для использования в этом модуле */
+} adc_sample_t;  /* Объявляет adc_sample_t для использования в этом модуле */
 
-void adc_init(void);
+void adc_init(void);  /* Объявляет функцию — Настраивает PC1, ADC1 и аппаратный запуск от TIM2 */
 /** true — пришёл новый отсчёт (флаг сбрасывается) */
-bool adc_get_sample(adc_sample_t *out);
+bool adc_get_sample(adc_sample_t *out);  /* Объявляет функцию — Забирает готовый отсчёт АЦП и сообщает, был ли он доступен */
 
 #endif /* ADC_H */

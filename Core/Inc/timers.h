@@ -5,16 +5,16 @@
  *
  *  Тактирование: HSI 16 МГц, APB1 = 16 МГц -> TIMxCLK = 16 МГц.
  */
-#ifndef TIMERS_H
-#define TIMERS_H
+#ifndef TIMERS_H  /* Проверяет, что макрос TIMERS_H ещё не определён */
+#define TIMERS_H  /* Отмечает, что заголовок уже подключён */
 
-#include <stdint.h>
+#include <stdint.h>  /* Подключает целочисленные типы фиксированной разрядности */
 
 extern volatile uint32_t g_ms;          /* миллисекунды с момента старта */
 
-void tim6_init_1ms(void);
-void tim2_init_trigger(uint16_t period_ms);
+void tim6_init_1ms(void);  /* Объявляет функцию — Настраивает прерывание TIM6 с интервалом 1 мс */
+void tim2_init_trigger(uint16_t period_ms);  /* Объявляет функцию — Настраивает TIM2 на запуск АЦП сигналом TRGO */
 /** Изменить период измерений «на лету» (ARR буферизован, применится на следующем UEV) */
-void tim2_set_period(uint16_t period_ms);
+void tim2_set_period(uint16_t period_ms);  /* Объявляет функцию — Устанавливает новый период запуска АЦП */
 
 #endif /* TIMERS_H */

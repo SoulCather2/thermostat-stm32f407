@@ -2,15 +2,15 @@
  * @file    uart.h
  * @brief   USART3 (PD8 -> виртуальный COM-порт ST-LINK), только передача.
  */
-#ifndef UART_H
-#define UART_H
+#ifndef UART_H  /* Проверяет, что макрос UART_H ещё не определён */
+#define UART_H  /* Отмечает, что заголовок уже подключён */
 
-#include <stdint.h>
+#include <stdint.h>  /* Подключает целочисленные типы фиксированной разрядности */
 
-void uart_init(void);
-void uart_puts(const char *s);
-void uart_put_int(int32_t v);
+void uart_init(void);  /* Объявляет функцию — Настраивает передачу по USART2 на PA2 со скоростью 115200 бод */
+void uart_puts(const char *s);  /* Объявляет функцию — Отправляет строку по UART до нулевого символа */
+void uart_put_int(int32_t v);  /* Объявляет функцию — Преобразует целое число в символы и отправляет по UART */
 /** Печать значения в десятых долях: 234 -> "23.4", -5 -> "-0.5" */
-void uart_put_dC(int32_t v);
+void uart_put_dC(int32_t v);  /* Объявляет функцию — Печатает число в десятых долях градуса с десятичной точкой */
 
 #endif /* UART_H */

@@ -9,101 +9,101 @@
  *        Высокий уровень 26…28 мкс — ноль, около 70 мкс — единица.  Порог: 40 мкс.
  *   4. 40 бит = 5 байт: RH_int, RH_dec, T_int, T_dec, checksum.
  */
-#include "dht11.h"
-#include "dht11_decode.h"
-#include "stm32f4xx.h"
+#include "dht11.h"  /* Подключает объявления из dht11.h */
+#include "dht11_decode.h"  /* Подключает объявления из dht11_decode.h */
+#include "stm32f4xx.h"  /* Подключает определения регистров STM32 и функции CMSIS */
 
 #define CYC_PER_US      16U                 /* SYSCLK 16 МГц */
 #define BIT_THRESH_CYC  (40U * CYC_PER_US)  /* высокий уровень дольше 40 мкс = единица */
 
-static void delay_us(uint32_t us)
-{
-    uint32_t t0 = DWT->CYCCNT;
-    uint32_t n  = us * CYC_PER_US;
-    while ((DWT->CYCCNT - t0) < n) { }
-}
+static void delay_us(uint32_t us)  /* Выдерживает задержку, измеряя её счётчиком тактов ядра */
+{  /* Открывает тело блока */
+    uint32_t t0 = DWT->CYCCNT;  /* Обновляет начальное значение счётчика тактов по выражению справа */
+    uint32_t n  = us * CYC_PER_US;  /* Обновляет число тактов или элементов для обработки по выражению справа */
+    while ((DWT->CYCCNT - t0) < n) { }  /* Повторяет блок, пока условие истинно: ((DWT->CYCCNT - t0) < n) { } */
+}  /* Закрывает функции delay_us */
 
 /* Линия как выход с низким уровнем */
-static void line_drive_low(void)
-{
-    DHT11_PORT->BSRR = 1U << (DHT11_PIN + 16U);
-    MODIFY_REG(DHT11_PORT->MODER, 3U << (DHT11_PIN * 2U), 1U << (DHT11_PIN * 2U));
-}
+static void line_drive_low(void)  /* Переводит линию данных в низкий уровень */
+{  /* Открывает тело блока */
+    DHT11_PORT->BSRR = 1U << (DHT11_PIN + 16U);  /* Обновляет регистр DHT11_PORT->BSRR указанным значением или маской */
+    MODIFY_REG(DHT11_PORT->MODER, 3U << (DHT11_PIN * 2U), 1U << (DHT11_PIN * 2U));  /* Обновляет выбранное битовое поле в DHT11_PORT->MODER */
+}  /* Закрывает функции line_drive_low */
 
 /* Линия как вход: уровень задаёт датчик или подтяжка */
-static void line_release(void)
-{
-    MODIFY_REG(DHT11_PORT->MODER, 3U << (DHT11_PIN * 2U), 0U);
-}
+static void line_release(void)  /* Переводит вывод в режим входа и освобождает линию */
+{  /* Открывает тело блока */
+    MODIFY_REG(DHT11_PORT->MODER, 3U << (DHT11_PIN * 2U), 0U);  /* Обновляет выбранное битовое поле в DHT11_PORT->MODER */
+}  /* Закрывает функции line_release */
 
-static uint8_t line_level(void)
-{
-    return (uint8_t)((DHT11_PORT->IDR >> DHT11_PIN) & 1U);
-}
+static uint8_t line_level(void)  /* Считывает цифровой уровень линии данных */
+{  /* Открывает тело блока */
+    return (uint8_t)((DHT11_PORT->IDR >> DHT11_PIN) & 1U);  /* Возвращает результат выражения (uint8_t)((DHT11_PORT->IDR >> DHT11_PIN) & 1U) */
+}  /* Закрывает функции line_level */
 
 /**
  * Ждёт уровня `level` не дольше timeout_us.
  * @return длительность ожидания в тактах, либо UINT32_MAX при таймауте
  */
-static uint32_t wait_level(uint8_t level, uint32_t timeout_us)
-{
-    uint32_t t0  = DWT->CYCCNT;
-    uint32_t lim = timeout_us * CYC_PER_US;
+static uint32_t wait_level(uint8_t level, uint32_t timeout_us)  /* Ждёт заданного уровня до истечения тайм-аута */
+{  /* Открывает тело блока */
+    uint32_t t0  = DWT->CYCCNT;  /* Обновляет начальное значение счётчика тактов по выражению справа */
+    uint32_t lim = timeout_us * CYC_PER_US;  /* Обновляет предельное время ожидания в тактах по выражению справа */
 
-    while (line_level() != level) {
-        if ((DWT->CYCCNT - t0) > lim) {
-            return UINT32_MAX;
-        }
-    }
-    return DWT->CYCCNT - t0;
-}
+    while (line_level() != level) {  /* Повторяет блок, пока условие истинно: (line_level() != level) */
+        if ((DWT->CYCCNT - t0) > lim) {  /* Выполняет блок, если истинно условие: ((DWT->CYCCNT - t0) > lim) */
+            return UINT32_MAX;  /* Возвращает признак истечения тайм-аута */
+        }  /* Закрывает ветку if */
+    }  /* Закрывает блок */
+    return DWT->CYCCNT - t0;  /* Возвращает результат выражения DWT->CYCCNT - t0 */
+}  /* Закрывает функции wait_level */
 
-void dht11_init(void)
-{
+void dht11_init(void)  /* Настраивает линию датчика и запускает счётчик тактов DWT */
+{  /* Открывает тело блока */
     SET_BIT(CoreDebug->DEMCR, CoreDebug_DEMCR_TRCENA_Msk);   /* включить блок DWT */
-    DWT->CYCCNT = 0;
+    DWT->CYCCNT = 0;  /* Обновляет регистр DWT->CYCCNT указанным значением или маской */
     SET_BIT(DWT->CTRL, DWT_CTRL_CYCCNTENA_Msk);              /* запустить счётчик тактов */
 
     /* PE8 допускает 5 В при выключенных внутренних подтяжках.
      * МК только тянет линию вниз. Высокий уровень задаёт внешняя подтяжка. */
-    CLEAR_BIT(DHT11_PORT->PUPDR, 3U << (DHT11_PIN * 2U));
-    SET_BIT(DHT11_PORT->OTYPER, 1U << DHT11_PIN);
-    line_release();
-}
+    CLEAR_BIT(DHT11_PORT->PUPDR, 3U << (DHT11_PIN * 2U));  /* Сбрасывает указанные биты в DHT11_PORT->PUPDR */
+    SET_BIT(DHT11_PORT->OTYPER, 1U << DHT11_PIN);  /* Устанавливает указанные биты в DHT11_PORT->OTYPER */
+    line_release();  /* Переводит вывод в режим входа и освобождает линию */
+}  /* Закрывает функции dht11_init */
 
-bool dht11_read(int16_t *temp_dC, uint8_t *hum_pct)
-{
-    uint8_t d[5] = { 0, 0, 0, 0, 0 };
-    bool    ok   = true;
+bool dht11_read(int16_t *temp_dC, uint8_t *hum_pct)  /* Принимает пакет DHT11 и возвращает температуру и влажность */
+{  /* Открывает тело блока */
+    uint8_t d[5] = { 0, 0, 0, 0, 0 };  /* Инициализирует d[5] указанным значением */
+    bool    ok   = true;  /* Обновляет признак успешного обмена по выражению справа */
 
     /* Старт: 20 мс низкого уровня, прерывания пока разрешены */
-    line_drive_low();
-    delay_us(20000U);
-    line_release();
+    line_drive_low();  /* Переводит линию данных в низкий уровень */
+    delay_us(20000U);  /* Выдерживает задержку, измеряя её счётчиком тактов ядра */
+    line_release();  /* Переводит вывод в режим входа и освобождает линию */
 
     /* Битовый приём — прерывания запрещены, иначе окна сорвутся */
-    __disable_irq();
+    __disable_irq();  /* Временно запрещает маскируемые прерывания */
 
     if (wait_level(0, 60U)  == UINT32_MAX ||   /* датчик начал ответ        */
         wait_level(1, 100U) == UINT32_MAX ||   /* 80 мкс низкого уровня     */
         wait_level(0, 100U) == UINT32_MAX) {   /* 80 мкс высокого уровня    */
-        ok = false;
-    }
+        ok = false;  /* Обновляет признак успешного обмена по выражению справа */
+    }  /* Закрывает блок */
 
-    for (uint32_t i = 0; ok && (i < 40U); i++) {
+    for (uint32_t i = 0; ok && (i < 40U); i++) {  /* Повторяет блок с заданным счётчиком и условием: (uint32_t i = 0; ok && (i < 40U); i++) */
         if (wait_level(1, 100U) == UINT32_MAX) {    /* конец стартовых 50 мкс 0 */
-            ok = false;
-            break;
-        }
+            ok = false;  /* Обновляет признак успешного обмена по выражению справа */
+            break;  /* Выходит из текущего цикла или ветки switch */
+        }  /* Закрывает ветку if */
         uint32_t hi = wait_level(0, 100U);          /* длительность единицы/нуля */
-        if (hi == UINT32_MAX) {
-            ok = false;
-            break;
-        }
-        d[i >> 3] = (uint8_t)((d[i >> 3] << 1) | ((hi > BIT_THRESH_CYC) ? 1U : 0U));
-    }
+        if (hi == UINT32_MAX) {  /* Выполняет блок, если истинно условие: (hi == UINT32_MAX) */
+            ok = false;  /* Обновляет признак успешного обмена по выражению справа */
+            break;  /* Выходит из текущего цикла или ветки switch */
+        }  /* Закрывает ветку if */
+        d[i >> 3] = (uint8_t)((d[i >> 3] << 1) | ((hi > BIT_THRESH_CYC) ? 1U : 0U));  /* Инициализирует 3] указанным значением */
+    }  /* Закрывает блок */
 
-    __enable_irq();
+    __enable_irq();  /* Разрешает маскируемые прерывания */
 
-    return ok && dht11_decode(d, temp_dC, hum_pct);
-}
+    return ok && dht11_decode(d, temp_dC, hum_pct);  /* Возвращает результат выражения ok && dht11_decode(d, temp_dC, hum_pct) */
+}  /* Закрывает функции dht11_read */

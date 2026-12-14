@@ -74,6 +74,3 @@ make test     # тесты логики на ПК, нужен обычный gcc
 - [Блок-схема программы](docs/flowchart.png)
 - [Переносимый запуск](START-HERE.md)
 
-## Отчёт
-
-- [Актуальная версия отчёта Word](docs/coursework-report.docx)
