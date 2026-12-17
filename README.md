@@ -100,19 +100,19 @@ make test     # тесты логики на ПК, нужен обычный gcc
 
 ## Приложение В. Алгоритмы вспомогательных функций
 
-[Все восемь блок-схем с пояснениями в одном PDF](docs/appendix-v.pdf) · Страницы 47–50 отчёта
+[Все восемь блок-схем с пояснениями в одном PDF](docs/appendix-v.pdf) · Страницы 45–48 отчёта
 
 В первом столбце открывается отдельная схема, во втором — реализация функции.
 
 | Блок-схема | Функция |
 |---|---|
-| [В.1 · Настройка портов и начальных уровней](docs/board-init-flow.png) | [`board_init()`](Core/Src/board.c#L27) |
-| [В.2 · Подготовка линии DATA и счётчика тактов](docs/dht11-init-flow.png) | [`dht11_init()`](Core/Src/dht11.c#L61) |
-| [В.3 · Системный тик 1 мс](docs/tim6-init-1ms-flow.png) | [`tim6_init_1ms()`](Core/Src/timers.c#L15) |
-| [В.4 · Запуск АЦП от TIM2](docs/tim2-init-trigger-flow.png) | [`tim2_init_trigger()`](Core/Src/timers.c#L45) |
-| [В.5 · Настройка канала IN11](docs/adc-init-flow.png) | [`adc_init()`](Core/Src/adc.c#L18) |
-| [В.6 · Чтение последнего отсчёта](docs/adc-get-sample-flow.png) | [`adc_get_sample()`](Core/Src/adc.c#L63) |
-| [В.7 · Смена режима и применение настроек](docs/enter-mode-flow.png) | [`enter_mode()`](Core/Src/main.c#L99) |
-| [В.8 · Формирование строки состояния](docs/telemetry-flow.png) | [`telemetry()`](Core/Src/main.c#L185) |
+| [В.1 · Подготовка платы](docs/board-init-flow.png) | [`board_init()`](Core/Src/board.c#L27) |
+| [В.2 · Подготовка датчика](docs/dht11-init-flow.png) | [`dht11_init()`](Core/Src/dht11.c#L61) |
+| [В.3 · Системный таймер](docs/tim6-init-1ms-flow.png) | [`tim6_init_1ms()`](Core/Src/timers.c#L15) |
+| [В.4 · Таймер измерений](docs/tim2-init-trigger-flow.png) | [`tim2_init_trigger()`](Core/Src/timers.c#L45) |
+| [В.5 · Настройка преобразователя](docs/adc-init-flow.png) | [`adc_init()`](Core/Src/adc.c#L18) |
+| [В.6 · Получение отсчёта](docs/adc-get-sample-flow.png) | [`adc_get_sample()`](Core/Src/adc.c#L63) |
+| [В.7 · Смена режима](docs/enter-mode-flow.png) | [`enter_mode()`](Core/Src/main.c#L99) |
+| [В.8 · Передача данных](docs/telemetry-flow.png) | [`telemetry()`](Core/Src/main.c#L185) |
 
 [Переносимый запуск](START-HERE.md)
